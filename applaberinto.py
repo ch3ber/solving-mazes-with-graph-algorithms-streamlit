@@ -64,4 +64,5 @@ if solve_button:
     else:
         st.error("No se encontró un camino.")
     end_time = time.time()
-    st.sidebar.write(f"Tiempo de ejecución: {end_time - start_time:.6f} segundos")
+    final_time = end_time - start_time
+    st.sidebar.write(f"Tiempo de ejecución: {final_time:.6f} segundos")
