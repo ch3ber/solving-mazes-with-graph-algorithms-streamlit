@@ -50,19 +50,24 @@ solve_button = st.sidebar.button("Resolver Laberinto")
 render_maze(MAZE)
 
 if solve_button:
-    start_time = time.time()
     if algorithm == "BFS":
+        start_time = time.time()
         path = solve_maze_bfs(MAZE, START, END)
+        end_time = time.time()
     elif algorithm == "DFS":
+        start_time = time.time()
         path = solve_maze_dfs(MAZE, START, END)
+        end_time = time.time()
     else:  # "A*"
+        start_time = time.time()
         path = solve_maze_astar(MAZE, START, END)
+        end_time = time.time()
 
     if path:
         st.success(f"¡Camino encontrado con {algorithm}!")
         render_maze(MAZE, path)
     else:
         st.error("No se encontró un camino.")
-    end_time = time.time()
+
     final_time = end_time - start_time
     st.sidebar.write(f"Tiempo de ejecución: {final_time:.6f} segundos")
