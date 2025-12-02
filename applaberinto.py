@@ -1,5 +1,13 @@
 import streamlit as st
-from maze_solver import MAZE, START, END, solve_maze_bfs
+from maze_solver import (
+    MAZE,
+    START,
+    END,
+    solve_maze_bfs,
+    solve_maze_dfs,
+    solve_maze_astar,
+)
+import time
 
 st.title("Visualizador de Algoritmo de Búsqueda en Laberinto")
 
@@ -15,43 +23,45 @@ def render_maze(maze, path=None):
             cell = (r_idx, c_idx)
 
             if cell == START:
-                display_row.append("🚀")  # Inicio
+                display_row.append("🚀")
             elif cell == END:
-                display_row.append("🏁")  # Fin
+                display_row.append("🏁")
             elif cell in path:
-                display_row.append("✅")  # Camino encontrado
+                display_row.append("✅")
             elif col == 1:
-                display_row.append("⬛")  # Muro
+                display_row.append("⬛")
             else:
-                display_row.append("⬜")  # Camino libre
+                display_row.append("⬜")
 
-        # Un string por fila
         display_maze.append("".join(display_row))
 
-    # Cada fila en una línea distinta
     st.markdown("<br>".join(display_maze), unsafe_allow_html=True)
 
 
-# Sidebar para controles
+# Sidebar
 st.sidebar.header("Opciones")
 algorithm = st.sidebar.selectbox(
     "Selecciona el algoritmo",
-    ["BFS", "DFS (no implementado)", "A* (no implementado)"],
+    ["BFS", "DFS", "A*"],
 )
 solve_button = st.sidebar.button("Resolver Laberinto")
 
-# Primero mostramos el laberinto original
+# Laberinto inicial
 render_maze(MAZE)
 
-# Cuando el usuario pulsa el botón
 if solve_button:
+    start_time = time.time()
     if algorithm == "BFS":
         path = solve_maze_bfs(MAZE, START, END)
-        if path:
-            st.success("¡Camino encontrado con BFS!")
-            # Volvemos a renderizar el laberinto, ahora con el camino marcado
-            render_maze(MAZE, path)
-        else:
-            st.error("No se encontró un camino.")
+    elif algorithm == "DFS":
+        path = solve_maze_dfs(MAZE, START, END)
+    else:  # "A*"
+        path = solve_maze_astar(MAZE, START, END)
+
+    if path:
+        st.success(f"¡Camino encontrado con {algorithm}!")
+        render_maze(MAZE, path)
     else:
-        st.warning(f"El algoritmo {algorithm} aún no está implementado. Usa BFS.")
+        st.error("No se encontró un camino.")
+    end_time = time.time()
+    st.sidebar.write(f"Tiempo de ejecución: {end_time - start_time:.6f} segundos")
